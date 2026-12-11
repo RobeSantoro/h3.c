@@ -39,9 +39,16 @@ int h3_metal_probe(h3_device_info *info, char *error, size_t error_size) {
                 break;
             }
         }
+        /* MTLGPUFamilyMetal4 is only declared by the macOS 26 SDK. When built
+         * with an older SDK the field keeps its probed default of zero, which
+         * is correct for any runtime that SDK can target; an SDK that declares
+         * the constant keeps the original probe. */
+#if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && \
+    __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
         if (@available(macOS 26.0, *)) {
             info->metal4 = [device supportsFamily:MTLGPUFamilyMetal4] ? 1 : 0;
         }
+#endif
     }
     return 1;
 }
